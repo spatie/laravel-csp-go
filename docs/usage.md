@@ -3,30 +3,44 @@ title: Usage
 weight: 3
 ---
 
-```go
-message := {{package_name}}.From(r).Message
-```
+This package ships with a few commonly used presets to get you started. We're happy to receive PRs for more services!
 
-In a handler, `r` is `*web.Request`. In a job, listener or command, pass `ctx` instead. The service belongs to that application, so separate test applications do not share configuration.
-
-Customize the service at registration time:
+Register the presets you want to use for your application in `Policy.Presets` or `ReportOnly.Presets`:
 
 ```go
 Packages: []laravel.Package{
-    {{package_name}}.New(func(cfg *{{package_name}}.Config) {
-        cfg.Message = "Custom message"
+    csp.New(func(cfg *csp.Config) {
+        cfg.Policy.Presets = []csp.Preset{csp.Basic{}, csp.GoogleFonts{}, csp.Stripe{}}
+        cfg.ReportOnly.Presets = []csp.Preset{MyPreset{}}
     }),
 },
 ```
 
-For a full service replacement, supply the instance explicitly:
+If you have app-specific needs or the service you're integrating isn't included in this package, you can [create your own preset](creating-a-preset.md). You can also register global directives:
 
 ```go
-{{package_name}}.New(func(cfg *{{package_name}}.Config) {
-    cfg.Service = &{{package_name}}.Service{Message: "Replacement service"}
+csp.New(func(cfg *csp.Config) {
+    cfg.Policy.Directives = []csp.DirectiveConfig{
+        {Directives: []csp.Directive{csp.Script, csp.Style}, Values: []string{csp.UnsafeEval, csp.UnsafeInline}},
+    }
+    cfg.ReportOnly.Directives = []csp.DirectiveConfig{
+        {Directives: []csp.Directive{csp.Script}, Values: []string{csp.Self}},
+    }
 })
 ```
 
-The external package tests exercise both overrides through a real host route.
+Directives are applied after presets. Setting `cfg.Policy = csp.PolicyConfig{}` disables the enforcing policy while leaving report-only configuration available. A reporting URL alone does not make an empty policy active.
 
-Laravel Go v0.1.0 appends services registered by `Options.Register`, but `ServicesOf` returns the first matching type. Registering a second service of the same type there does not replace the package service. Use the package's explicit configuration instead.
+## Included presets
+
+`Basic`, `AdobeFonts`, `Alchemer`, `Algolia`, `Bootstrap`, `BunnyFonts`, `Chargebee`, `Clarity`, `CloudflareCdn`, `CloudflareTurnstile`, `CloudflareWebAnalytics`, `Cookiebot`, `Fathom`, `Featurebase`, `Firebase`, `GoogleAds`, `GoogleAnalytics`, `GoogleFonts`, `GoogleLookerStudio`, `GoogleMaps`, `GoogleRecaptcha`, `GoogleTagManager`, `GoogleTlds`, `Hcaptcha`, `HeapAnalytics`, `Hireroad`, `HotJar`, `HubSpot`, `Intercom`, `JQuery`, `JsDelivr`, `LaravelPulse`, `Maze`, `MetaPixel`, `Plain`, `PlausibleAnalytics`, `Posthog`, `Rollbar`, `Sentry`, `Stripe`, `SurveyMonkey`, `ThereThere`, `TicketTailor`, `Tolt`, `TrackJs`, `Vimeo`, `VisualWebsiteOptimizer`, and `Whereby`.
+
+All names are exported types in the root `csp` package. Instantiate them with `{}`, for example `csp.GoogleFonts{}`. Each preset's serialized policy is checked against an independent fixture from the PHP package.
+
+### Laravel Pulse
+
+The `LaravelPulse` preset is a standalone policy for the PHP Pulse dashboard's resources. Use it only on a route serving compatible assets, not in the global preset list or combined with `Basic`.
+
+Pulse uses inline scripts and styles, and its bundled Livewire/Alpine JavaScript requires `unsafe-eval`. This preset allows those features while blocking other resources by default. It allows same-origin connections, Bunny's Figtree fonts, data images, Gravatar avatars, and Unavatar icons. Custom cards or avatar URLs may need a custom preset with additional sources.
+
+This preset does not install Laravel Pulse in Go.

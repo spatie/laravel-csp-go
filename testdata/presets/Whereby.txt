@@ -1,0 +1,1 @@
+script-src https://*.whereby.com;frame-src https://*.whereby.com

@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Set Content Security Policy headers in Laravel Go apps"
+githubUrl: https://github.com/spatie/laravel-csp-go
 branch: main
 ---
