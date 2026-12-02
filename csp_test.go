@@ -30,11 +30,17 @@ func (p applicationPreset) Configure(policy *csp.Policy, nonce string) error {
 func newApp(t testing.TB, pkg laravel.Package, with ...laraveltest.Option) *laraveltest.Client {
 	t.Helper()
 	return laraveltest.New(t, laravel.Options{
-		Packages:   []laravel.Package{pkg},
-		Views:      fstest.MapFS{"page.html": {Data: []byte(`<head>{{cspMetaTag}}</head><script nonce="{{cspNonce}}">ok</script>{{viteReactRefresh}}`)}},
+		Packages: []laravel.Package{pkg},
+		Views: fstest.MapFS{
+			"page.html":   {Data: []byte(`<head>{{cspMetaTag}}</head><script nonce="{{cspNonce}}">ok</script>{{viteReactRefresh}}`)},
+			"custom.html": {Data: []byte(`<head>{{cspMetaTag .Preset}}</head>`)},
+		},
 		Middleware: func(m *laravel.Middleware, _ *config.Config) { m.Global.Append(csp.AddCspHeaders{}) },
 		Routes: laravel.Routes{Bare: func(route *routing.Router, _ *config.Config) {
 			route.Get("/page", func(r *web.Request) *web.Response { return web.View("page", nil) })
+			route.Get("/custom-meta", func(r *web.Request) *web.Response {
+				return web.View("custom", map[string]any{"Preset": applicationPreset{"custom-meta.test"}})
+			})
 			route.Get("/nonce", func(r *web.Request) *web.Response { return web.Text(csp.Nonce(r)) })
 			route.Get("/custom", func(r *web.Request) *web.Response { return web.Text(csp.Nonce(r)) }).Middleware(csp.AddCspHeaders{Preset: applicationPreset{"custom.test"}})
 			route.Get("/existing", func(r *web.Request) *web.Response {
@@ -159,6 +165,7 @@ func TestMetaOnlyAndMiddlewareAreExplicit(t *testing.T) {
 		if metaOnly && !regexp.MustCompile(`<script nonce="[^"]+"`).MatchString(response.Body) {
 			t.Fatal("missing meta-only nonce")
 		}
+		client.Get("/custom-meta").AssertOK().AssertHeaderMissing("Content-Security-Policy").AssertSee("script-src custom-meta.test")
 	}
 }
 
