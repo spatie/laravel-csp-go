@@ -1,0 +1,1 @@
+connect-src https://api.rollbar.com;script-src https://cdn.rollbar.com
