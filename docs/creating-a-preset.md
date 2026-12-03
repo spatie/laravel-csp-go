@@ -66,8 +66,9 @@ Policy names are not quoted, even if they look like a hash. Use `csp.None` on it
 Policy construction does not need a running Laravel application:
 
 ```go
-policy := new(csp.Policy).Add(csp.Default, csp.Self)
-contents, err := policy.Contents()
+func policyContents() (string, error) {
+    return new(csp.Policy).Add(csp.Default, csp.Self).Contents()
+}
 ```
 
 Or compose presets and directives using `csp.PolicyConfig.Build(nonce)`. Pass an empty nonce to omit nonce handling. The policy builder is mutable and must not be shared across concurrent requests.
