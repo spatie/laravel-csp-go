@@ -46,9 +46,7 @@ There are a few cases where you don't need to specify a value, such as `upgrade-
 p.Add(csp.UpgradeInsecureRequests)
 ```
 
-`csp.None` must be the only value in an add operation. It replaces earlier sources on that directive. Adding later sources replaces `None`. Duplicate sources are removed while preserving their first position.
-
-`Add` returns the builder for chaining. Invalid directives or values set its first error. Always check `Err()` when returning from a preset or `Contents()` before using a standalone policy. A failed builder never serializes partial output. `SetReportURI` and `SetReportTo` replace existing reporting directives.
+`Add` returns the policy for chaining. Return `Err()` from your preset so invalid directives or values are reported instead of sending an incomplete policy.
 
 ### Trusted Types
 
@@ -60,15 +58,3 @@ p.Add(csp.RequireTrustedTypesFor, csp.ScriptKeyword)
 ```
 
 Policy names are not quoted, even if they look like a hash. Use `csp.None` on its own to disallow policy creation, or `"*"` to allow any policy name.
-
-### Standalone policies
-
-Policy construction does not need a running Laravel application:
-
-```go
-func policyContents() (string, error) {
-    return new(csp.Policy).Add(csp.Default, csp.Self).Contents()
-}
-```
-
-Or compose presets and directives using `csp.PolicyConfig.Build(nonce)`. Pass an empty nonce to omit nonce handling. The policy builder is mutable and must not be shared across concurrent requests.

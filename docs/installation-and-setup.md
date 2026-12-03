@@ -28,7 +28,7 @@ func Options() laravel.Options {
 }
 ```
 
-Installing the Go module alone does not activate the package. Registering `csp.New()` installs configuration and the `cspMetaTag` template helper, but middleware remains explicit. No package-tools dependency or config publishing command is needed.
+Registering `csp.New()` installs the configuration and template helpers. Add the middleware to enable CSP headers.
 
 Alternatively you can apply the middleware on the route or route group level:
 
@@ -42,11 +42,11 @@ You can also pass a preset to the middleware:
 route.Get("/my-page", showPage).Middleware(csp.AddCspHeaders{Preset: MyPreset{}})
 ```
 
-The given preset overrides both configured policies for that route. It does not inherit global reporting endpoints. If a nested route already sets either CSP header, outer middleware preserves it.
+The given preset overrides the configured policies for that route or group of routes, including their reporting settings.
 
 ## Configuration
 
-Pass configuration callbacks to `New`. They run after environment defaults. `DefaultConfig()` exposes the same defaults outside an application:
+You can configure the package in a callback passed to `New`:
 
 ```go
 csp.New(func(cfg *csp.Config) {
@@ -69,8 +69,6 @@ csp.New(func(cfg *csp.Config) {
 | `CSP_REPORT_ONLY_URI` | empty | `ReportOnlyURI` |
 | `CSP_REPORT_ONLY_TO` | empty | `ReportOnlyTo` |
 
-Invalid typed environment values stop startup. Empty report-only endpoints fall back to their enforcing counterparts. Set preset lists, additional directives and reporting endpoint lists in code.
+Callbacks run after the environment settings. Set preset lists, additional directives and reporting endpoint lists in code.
 
 Debug server error responses do not receive headers. In debug mode, CSP is also skipped while Vite is hot reloading unless `EnabledWhileHotReloading` is true.
-
-Presets and nonce generators may be shared by concurrent requests and must be concurrency-safe. Policy builders belong to one request. Reusing a `Package` across isolated applications creates fresh configuration for each application.

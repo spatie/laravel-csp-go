@@ -49,7 +49,9 @@ Alternatively, apply `csp.AddCspHeaders{}` on a route or route group. A route ca
 
 ## Usage
 
-This package ships with all 48 presets from [spatie/laravel-csp](https://github.com/spatie/laravel-csp). `Basic` allows same-origin resources, blocks objects, and adds a request-scoped nonce to scripts and styles.
+This package ships with a few commonly used presets to get you started. We're happy to receive PRs for more services!
+
+Register the presets you want to use for your application in `Policy.Presets` or `ReportOnly.Presets`:
 
 ```go
 csp.New(func(cfg *csp.Config) {
@@ -99,7 +101,7 @@ Unlike PHP, this port does not output report-only meta tags, which browsers do n
 
 Register presets in `cfg.ReportOnly.Presets` to test a policy without blocking requests. Configure `ReportURI` for legacy reporting, or `ReportTo` and `ReportingEndpoints` for the Reporting API. Separate `ReportOnlyURI` and `ReportOnlyTo` settings fall back to the enforcing policy's endpoints when empty.
 
-See the [full documentation](https://spatie.be/docs/laravel-csp-go/v1/introduction) for presets, configuration, and differences from PHP.
+See the [full documentation](https://spatie.be/docs/laravel-csp-go/v1/introduction) for all presets and configuration options.
 
 ## Testing
 

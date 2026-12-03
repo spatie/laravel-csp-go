@@ -49,6 +49,4 @@ csp.New(func(cfg *csp.Config) {
 })
 ```
 
-When a report-only endpoint is empty, it reuses the enforcing endpoint. Reporting settings do not activate an otherwise empty policy. Route-specific preset overrides do not inherit global reporting configuration.
-
-This package configures response headers. It does not add a report ingestion route or store reports. Point reporting at your own endpoint or a reporting service. Reporting through meta tags is not supported by browsers.
+When a report-only endpoint is empty, it reuses the enforcing endpoint.
